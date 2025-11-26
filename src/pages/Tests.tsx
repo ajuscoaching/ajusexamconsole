@@ -10,6 +10,7 @@ export default function Tests() {
   const navigate = useNavigate();
   const { startExam } = useExam();
   const [customDuration, setCustomDuration] = useState("");
+  const [durationError, setDurationError] = useState("");
 
   const generateDynamicTestName = (): string => {
     const now = new Date();
@@ -43,12 +44,43 @@ export default function Tests() {
     navigate("/instructions");
   };
 
+  const validateCustomDuration = (value: string) => {
+    if (!value) {
+      setDurationError("");
+      return false;
+    }
+    
+    const duration = parseInt(value);
+    
+    if (isNaN(duration)) {
+      setDurationError("Please enter a valid number");
+      return false;
+    }
+    
+    if (duration < 1) {
+      setDurationError("Duration must be at least 1 minute");
+      return false;
+    }
+    
+    if (duration > 300) {
+      setDurationError("Duration cannot exceed 300 minutes");
+      return false;
+    }
+    
+    setDurationError("");
+    return true;
+  };
+
+  const handleCustomDurationChange = (value: string) => {
+    setCustomDuration(value);
+    validateCustomDuration(value);
+  };
+
   const handleCustomDuration = () => {
     const duration = parseInt(customDuration);
-    if (isNaN(duration) || duration <= 0) {
-      return;
+    if (validateCustomDuration(customDuration)) {
+      handleSelectDuration(duration);
     }
-    handleSelectDuration(duration);
   };
 
   const durationOptions = [15, 30, 45, 60, 90, 120, 180];
@@ -93,21 +125,27 @@ export default function Tests() {
 
               <div className="border-t border-border pt-6">
                 <h3 className="text-sm font-medium text-muted-foreground mb-3">Custom Duration:</h3>
-                <div className="flex gap-3">
-                  <Input
-                    type="number"
-                    placeholder="Enter minutes"
-                    value={customDuration}
-                    onChange={(e) => setCustomDuration(e.target.value)}
-                    min="1"
-                    className="flex-1"
-                  />
-                  <Button
-                    onClick={handleCustomDuration}
-                    disabled={!customDuration || parseInt(customDuration) <= 0}
-                  >
-                    Start
-                  </Button>
+                <div className="space-y-2">
+                  <div className="flex gap-3">
+                    <Input
+                      type="number"
+                      placeholder="Enter minutes"
+                      value={customDuration}
+                      onChange={(e) => handleCustomDurationChange(e.target.value)}
+                      min="1"
+                      max="300"
+                      className="flex-1"
+                    />
+                    <Button
+                      onClick={handleCustomDuration}
+                      disabled={!customDuration || !!durationError}
+                    >
+                      Start
+                    </Button>
+                  </div>
+                  {durationError && (
+                    <p className="text-sm text-destructive">{durationError}</p>
+                  )}
                 </div>
               </div>
             </div>
