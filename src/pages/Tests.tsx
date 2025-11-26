@@ -8,8 +8,25 @@ export default function Tests() {
   const navigate = useNavigate();
   const { tests, startExam } = useExam();
 
+  const generateDynamicTestName = (): string => {
+    const now = new Date();
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = now.toLocaleString('en-US', { month: 'short' });
+    const year = now.getFullYear();
+    const hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 || 12;
+    
+    return `Mock Test – ${day} ${month} ${year} – ${displayHours}:${minutes} ${ampm}`;
+  };
+
   const handleSelectTest = (test: MockTest) => {
-    startExam(test);
+    const testWithDynamicName = {
+      ...test,
+      name: generateDynamicTestName()
+    };
+    startExam(testWithDynamicName);
     navigate("/instructions");
   };
 
